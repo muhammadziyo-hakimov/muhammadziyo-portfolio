@@ -1,0 +1,222 @@
+:root {
+  /* Night-blue grounds, deepest first */
+  --night: #060914;
+  --deep: #0a1024;
+  --navy: #111a38;
+  --navy-2: #1a2650;
+  --navy-3: #283770;
+  /* Ink on the dark */
+  --text: #edf0fa;
+  --text-soft: #a8b2d4;
+  --line: rgb(190 204 255 / 0.2);
+  --line-strong: rgb(220 228 255 / 0.42);
+  /* Light and accents */
+  --moon: #f3f0e8;
+  --amber: #f4bb73;
+  --sky: #93a8ff;
+
+  --sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-travel: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+  background: var(--deep);
+  scrollbar-color: var(--navy-3) transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--deep);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  touch-action: manipulation;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+[data-page-heading]:focus,
+main:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  transform: translate(-50%, -200%);
+  background: var(--moon);
+  color: var(--deep);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.skip:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+/* Pills fill with lamplight from below on hover. */
+.pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 23px 11px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.pill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--amber);
+  transform: translateY(102%);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.pill-light {
+  background: var(--moon);
+  color: var(--deep);
+}
+
+.pill-line {
+  border-color: rgb(237 240 250 / 0.55);
+  color: var(--text);
+}
+
+.pill:active {
+  transform: scale(0.97);
+}
+
+.icon-arrow {
+  transition: transform 0.3s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .pill:hover {
+    color: var(--deep);
+    border-color: var(--amber);
+  }
+
+  .pill:hover::before {
+    transform: none;
+  }
+
+  .pill:hover .icon-arrow {
+    transform: translate(2px, 2px);
+  }
+}

@@ -1,0 +1,349 @@
+/* ---------- Home ---------- */
+
+.hero {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 96px 24px;
+}
+
+/* A finger drawn across the pool should ripple it, not scroll the page. */
+@media (min-height: 600px) {
+  .app[data-page='home'] .hero {
+    touch-action: pinch-zoom;
+  }
+}
+
+.hero-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-shadow: 0 2px 30px rgb(4 8 22 / 0.6);
+}
+
+.hero-label {
+  text-wrap: balance;
+  font-size: clamp(12px, 1.09vw, 15px);
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgb(237 240 250 / 0.86);
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  font-size: clamp(46px, min(6.4vw, 11.4svh), 96px);
+  line-height: 0.93;
+}
+
+.hero-serif {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1em;
+  letter-spacing: -0.012em;
+  line-height: 0.88;
+}
+
+.hero-sans {
+  /* Room for the italic descenders above the tall letters. */
+  margin-top: 0.13em;
+  letter-spacing: -0.04em;
+}
+
+.hero .pill {
+  margin-top: clamp(26px, 5.2svh, 46px);
+  text-shadow: none;
+}
+
+/* The headline arrives one line at a time. */
+.hero-label,
+.hero-serif,
+.hero-sans,
+.hero .pill,
+.lost-actions {
+  animation: materialize 1.1s var(--ease-out) both;
+  animation-delay: calc(var(--enter) + var(--step, 0) * 0.13s);
+}
+
+.hero-serif { --step: 1; }
+.hero-sans { --step: 2; }
+.hero .pill,
+.lost-actions { --step: 3; }
+
+.lost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 12px;
+}
+
+.hero-title + .hero-label {
+  margin-top: 22px;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  /* In portrait the words sit higher so the steps and ring stay in view. */
+  .app[data-page='home'] .hero {
+    align-items: start;
+    padding-top: calc(clamp(104px, 18svh, 230px) + var(--safe-top));
+  }
+
+  .hero-title {
+    font-size: clamp(46px, 14.4vw, 96px);
+  }
+
+  .hero-label {
+    max-width: 27ch;
+    font-size: clamp(11.5px, 3.1vw, 15px);
+  }
+
+  .hero .pill {
+    margin-top: 22px;
+  }
+}
+
+/* Short landscape phones */
+@media (max-height: 480px) {
+  .hero {
+    padding-block: 70px;
+  }
+
+  .hero .pill {
+    margin-top: 16px;
+  }
+}
+
+/* ---------- Contact ---------- */
+
+.contact {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 100svh;
+  padding: clamp(110px, 29svh, 300px) 24px 120px;
+  text-shadow: 0 2px 24px rgb(4 8 22 / 0.55);
+}
+
+.contact-group {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: start;
+  gap: clamp(24px, 2.4vw, 40px);
+}
+
+.contact-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.contact h1 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(64px, 7.5vw, 96px);
+  line-height: 0.82;
+  white-space: nowrap;
+}
+
+.contact-lead p {
+  max-width: 24ch;
+  margin-top: 28px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgb(237 240 250 / 0.82);
+}
+
+.contact-ways {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.contact-drafts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  text-shadow: none;
+}
+
+.contact-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 16px;
+}
+
+.contact-email {
+  display: inline-block;
+  padding: 4px 0;
+  font-size: clamp(22px, 2.2vw, 32px);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-decoration-color: rgb(237 240 250 / 0.35);
+  transition: text-decoration-color 0.3s ease;
+}
+
+.contact-email:hover {
+  text-decoration-color: var(--amber);
+}
+
+/* Copy flips to Copied and back. */
+.copy {
+  position: relative;
+  overflow: hidden;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: rgb(10 16 36 / 0.45);
+  font-size: 13px;
+  color: var(--text);
+  text-shadow: none;
+  transition: box-shadow 0.3s ease;
+}
+
+.copy span {
+  display: block;
+  transition:
+    transform 0.45s var(--ease-out),
+    opacity 0.3s ease;
+}
+
+.copy-done {
+  position: absolute;
+  inset: 0;
+  display: grid !important;
+  place-items: center;
+  transform: translateY(100%);
+  opacity: 0;
+  color: var(--amber);
+}
+
+.copy[data-copied] .copy-label {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.copy[data-copied] .copy-done {
+  transform: none;
+  opacity: 1;
+}
+
+.copy:hover {
+  box-shadow: inset 0 0 0 1px var(--amber);
+}
+
+.contact-phones {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  margin-top: 6px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-phones a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  text-decoration-color: rgb(237 240 250 / 0.35);
+}
+
+.contact-phones a:hover {
+  text-decoration-color: var(--amber);
+}
+
+.contact h1,
+.contact-lead p,
+.contact-drafts,
+.contact-mail,
+.contact-phones {
+  animation: materialize 1s var(--ease-out) both;
+  animation-delay: calc(var(--enter) + var(--step, 0) * 0.11s);
+}
+
+.contact-lead p { --step: 1; }
+.contact-drafts { --step: 1; }
+.contact-mail { --step: 2; }
+.contact-phones { --step: 3; }
+
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .contact {
+    padding-top: calc(clamp(100px, 14svh, 200px) + var(--safe-top));
+  }
+
+  .contact-group {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 26px;
+  }
+
+  .contact-lead,
+  .contact-ways {
+    align-items: center;
+    text-align: center;
+  }
+
+  .contact h1 {
+    font-size: clamp(60px, 19vw, 96px);
+  }
+
+  .contact-lead p {
+    margin-top: 16px;
+    max-width: 30ch;
+  }
+
+  .contact-drafts,
+  .contact-mail {
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .contact-drafts .pill {
+    padding-inline: 18px;
+  }
+
+  .contact-phones {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* Small phones: tighten the stack so the chair stays clear of the links. */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .contact {
+    padding-top: calc(82px + var(--safe-top));
+  }
+
+  .contact h1 {
+    font-size: 54px;
+  }
+
+  .contact-group {
+    gap: 14px;
+  }
+
+  .contact-lead p,
+  .contact-mail {
+    margin-top: 8px;
+  }
+
+  .contact-phones {
+    margin-top: 0;
+  }
+
+  .contact-phones a {
+    min-height: 30px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .contact {
+    padding-top: 92px;
+  }
+}

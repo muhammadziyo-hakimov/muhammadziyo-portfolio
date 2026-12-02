@@ -1,0 +1,11 @@
+node_modules/
+dist/
+qa-output/
+# AI-tool and editor working folders (may hold local settings)
+.claude/
+.agents/
+.codegraph/
+.impeccable/
+skills-lock.json
+# Large walkthrough video (78 MB)
+*.mp4

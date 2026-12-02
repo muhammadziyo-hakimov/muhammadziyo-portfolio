@@ -1,0 +1,356 @@
+.world {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.world[data-view='list'] {
+  position: relative;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+/* Pieces dim as they pass under the header, so the type stays readable. */
+.world[data-view='drag']::before {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(150px + var(--safe-top));
+  background: linear-gradient(rgb(6 9 20 / 0.94) 38%, rgb(6 9 20 / 0));
+  pointer-events: none;
+}
+
+.world-head {
+  position: absolute;
+  z-index: 3;
+  top: calc(78px + var(--safe-top));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.world[data-view='list'] .world-head {
+  top: calc(86px + var(--safe-top));
+}
+
+.world-head h1 {
+  padding: 2px 16px 5px;
+  border-radius: 999px;
+  background: rgb(6 9 20 / 0.84);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.1;
+}
+
+.world-toggle {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--moon);
+  color: var(--deep);
+  font-size: 13.5px;
+  pointer-events: auto;
+  transition:
+    transform 0.3s var(--ease-out),
+    background-color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .world-toggle:hover {
+    background: var(--amber);
+    transform: scale(1.05);
+  }
+}
+
+.world-toggle:active {
+  transform: scale(0.96);
+}
+
+.world-note {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 13px;
+  color: #dfe5fb;
+}
+
+.world-note span {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgb(6 9 20 / 0.84);
+}
+
+.world-head > * {
+  animation: materialize 0.9s var(--ease-out) both;
+  animation-delay: calc(var(--enter) + 0.2s);
+}
+
+.world-hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(80px + var(--safe-bottom));
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgb(6 9 20 / 0.82);
+  font-size: 13px;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: arrive 1s ease 1.2s both;
+}
+
+/* ---------- Drag field ---------- */
+
+.field {
+  position: fixed;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.field[data-dragging] {
+  cursor: grabbing;
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.piece-card {
+  position: absolute;
+  translate: -50% -50%;
+  max-width: none;
+  cursor: pointer;
+}
+
+/* Entering the room, the work floats up out of the dark. */
+.field[data-entrance] .piece-card {
+  animation: float-in 1.3s var(--ease-out) backwards;
+  animation-delay: calc(0.35s + var(--d, 0s));
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+    filter: blur(8px);
+  }
+}
+
+.piece-face {
+  position: relative;
+  display: block;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.5);
+  transition:
+    scale 0.5s var(--ease-out),
+    box-shadow 0.5s ease;
+}
+
+.piece-face img {
+  width: 100%;
+  height: auto;
+}
+
+.piece-card[data-frame='print'] .piece-face {
+  padding: 10px 10px 0;
+  background: #efebe2;
+  color: #1c2240;
+  rotate: -2.2deg;
+}
+
+.piece-caption {
+  display: block;
+  padding: 6px 2px 9px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.piece-echo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: calc(var(--echo, 0) * 0.34);
+  transform: translate3d(var(--echo-x, 0), var(--echo-y, 0), 0);
+  pointer-events: none;
+}
+
+.piece-echo-far {
+  opacity: calc(var(--echo, 0) * 0.15);
+  transform: translate3d(calc(var(--echo-x, 0px) * 2.1), calc(var(--echo-y, 0px) * 2.1), 0);
+}
+
+@media (hover: hover) {
+  .field:not([data-dragging]) .piece-card:hover .piece-face {
+    scale: 1.06;
+    box-shadow:
+      0 28px 70px rgb(0 0 0 / 0.6),
+      0 0 0 1px rgb(244 187 115 / 0.6);
+  }
+}
+
+/* ---------- List view ---------- */
+
+.world-list {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  align-items: start;
+  gap: 56px 36px;
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: calc(190px + var(--safe-top)) 0 calc(120px + var(--safe-bottom));
+}
+
+.world-item {
+  position: relative;
+  color: var(--text);
+}
+
+.world-item-media {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.45);
+}
+
+.world-item-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .world-item-media:hover img {
+    transform: scale(1.06);
+  }
+}
+
+.world-item h2 {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 550;
+}
+
+.piece-medium {
+  font-size: 13.5px;
+  color: var(--sky);
+}
+
+.world-item-words > p:last-child {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+/* ---------- Detail ---------- */
+
+.piece-detail {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(80px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+  background: rgb(4 6 16 / 0.84);
+}
+
+.piece-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: min(880px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--navy);
+  color: var(--text);
+  box-shadow:
+    0 40px 100px rgb(0 0 0 / 0.6),
+    inset 0 0 0 1px var(--line);
+}
+
+.piece-view img,
+.piece-view canvas {
+  width: min(880px, calc(100vw - 40px), calc(56svh * var(--ratio)));
+  height: auto;
+}
+
+.piece-words {
+  padding: 18px 22px 22px;
+  contain: inline-size;
+}
+
+.piece-words h2 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 34px;
+  line-height: 1.05;
+}
+
+.piece-words .piece-medium {
+  margin-top: 4px;
+  color: var(--amber);
+}
+
+.piece-words p:last-child {
+  max-width: 60ch;
+  margin-top: 8px;
+  color: var(--text-soft);
+}
+
+.piece-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--moon);
+  color: var(--deep);
+  transition:
+    transform 0.3s var(--ease-out),
+    background-color 0.3s ease;
+}
+
+.piece-close:hover {
+  background: var(--amber);
+  transform: rotate(90deg);
+}
+
+.piece-close:focus-visible {
+  outline-offset: -5px;
+  outline-color: var(--deep);
+}
+
+@media (max-width: 759px) {
+  .piece-caption {
+    font-size: 15px;
+  }
+}

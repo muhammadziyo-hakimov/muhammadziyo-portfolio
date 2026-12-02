@@ -1,0 +1,540 @@
+.projects {
+  --gallery: min(76vw, 1120px);
+  --gutter: clamp(32px, 2.8vw, 40px);
+  --head: calc(clamp(70px, 10svh, 104px) + var(--safe-top));
+}
+
+.projects[data-layout='depth'] {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+}
+
+.projects-head {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--head);
+  pointer-events: none;
+  text-align: center;
+}
+
+.projects-head h1 {
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 30px rgb(4 8 22 / 0.6);
+  animation: materialize 1s var(--ease-out) both;
+  animation-delay: var(--enter);
+}
+
+.filters,
+.filter-mobile {
+  pointer-events: auto;
+  animation: materialize 1s var(--ease-out) both;
+  animation-delay: calc(var(--enter) + 0.12s);
+}
+
+/* ---------- Segmented filter with a sliding thumb ---------- */
+
+.filters {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: 24px;
+  background: rgb(17 26 56 / 0.86);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.filter-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: var(--moon);
+  transition:
+    transform 0.55s var(--ease-out),
+    width 0.55s var(--ease-out);
+  pointer-events: none;
+}
+
+.filters:not([data-ready]) .filter-thumb {
+  transition: none;
+}
+
+.filters button,
+.filter-sheet button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-height: 32px;
+  padding: 7px 14px 6px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--text-soft);
+  transition: color 0.4s var(--ease-out);
+}
+
+.filters sup,
+.filter-sheet sup {
+  position: static;
+  font-size: 9.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters button[aria-pressed='true'] {
+  color: var(--deep);
+}
+
+@media (hover: hover) {
+  .filters button[aria-pressed='false']:hover {
+    color: var(--text);
+  }
+}
+
+.filter-mobile {
+  position: relative;
+  margin-top: 14px;
+}
+
+.filter-sheet {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  display: grid;
+  gap: 4px;
+  width: min(270px, 86vw);
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--navy);
+  box-shadow:
+    0 18px 50px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px var(--line);
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  animation: sheet 0.32s var(--ease-out) both;
+}
+
+.filter-sheet button {
+  min-height: 44px;
+  align-items: center;
+  color: var(--text);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.filter-sheet button[aria-pressed='true'] {
+  background: var(--moon);
+  color: var(--deep);
+}
+
+.filter-sheet sup {
+  align-self: flex-start;
+  margin-top: 9px;
+}
+
+.filter-sheet button:nth-child(1) { animation: materialize 0.4s var(--ease-out) 0.04s both; }
+.filter-sheet button:nth-child(2) { animation: materialize 0.4s var(--ease-out) 0.08s both; }
+.filter-sheet button:nth-child(3) { animation: materialize 0.4s var(--ease-out) 0.12s both; }
+.filter-sheet button:nth-child(4) { animation: materialize 0.4s var(--ease-out) 0.16s both; }
+
+@keyframes sheet {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* ---------- Tiles ---------- */
+
+.tile {
+  --tx: 0;
+  --ty: 0;
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+
+/* The cover leans toward the pointer while the picture drifts the other way. */
+.tile-image {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--navy);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+  transform: perspective(1100px) rotateX(calc(var(--ty) * -5deg)) rotateY(calc(var(--tx) * 6deg));
+  transition: transform 0.7s var(--ease-out);
+}
+
+.tile-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate3d(calc(var(--tx) * -14px), calc(var(--ty) * -10px), 0) scale(var(--zoom, 1.001));
+  transition: transform 0.9s var(--ease-out);
+}
+
+/* A sheen of moonlight crosses the cover on hover. */
+.tile-image::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.16) 47%,
+    rgb(170 195 255 / 0.14) 53%,
+    transparent 65%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+.tile-image::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #0c1431;
+  opacity: var(--fog, 0);
+  pointer-events: none;
+}
+
+.tile-caption {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  opacity: calc(1 - var(--fog, 0));
+}
+
+.tile-caption::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out);
+}
+
+.tile-name {
+  grid-column: 1;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.tile-descriptor {
+  grid-column: 1;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.tile-caption .icon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  margin-bottom: 4px;
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    --zoom: 1.07;
+  }
+
+  .tile:hover .tile-image::before {
+    transform: translateX(110%);
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  .tile:hover .tile-caption::after {
+    transform: scaleX(1);
+  }
+
+  .tile:hover .icon-arrow {
+    transform: translate(3px, 3px);
+    color: var(--amber);
+  }
+}
+
+.tile:focus-visible {
+  outline-offset: 6px;
+}
+
+/* ---------- Depth loop ---------- */
+
+.depth {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: grab;
+  /* Rows that have passed the viewer dissolve before they reach the heading. */
+  mask-image: linear-gradient(transparent calc(var(--head) + 70px), #000 calc(var(--head) + 138px));
+}
+
+.depth[data-dragging] {
+  cursor: grabbing;
+}
+
+.depth-rows {
+  position: absolute;
+  top: calc(var(--head) + 142px);
+  left: 50%;
+  width: min(var(--gallery), calc((100svh - var(--head) - 270px) * 3.5));
+  min-width: min(700px, 92vw);
+  height: 0;
+  perspective: 1200px;
+  perspective-origin: 50% 90px;
+  transform: translateX(-50%);
+}
+
+.depth-row {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gutter);
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Each set of work surfaces out of the fog, one tile after another. */
+.depth-cell,
+.grid li {
+  animation: surface 1.1s var(--ease-out) backwards;
+  animation-delay: calc(var(--enter) + var(--n, 0) * 110ms);
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 70px, 0) scale(0.9);
+    filter: blur(10px);
+  }
+}
+
+.depth-cell[data-single] {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--gutter)) / 2);
+}
+
+/* Changing the filter: the current set steps back before the next arrives. */
+.projects[data-leaving] :is(.depth-cell, .grid li) {
+  opacity: 0;
+  transform: translateY(-24px) scale(0.96);
+  filter: blur(8px);
+  transition:
+    opacity 0.24s ease-in,
+    transform 0.24s ease-in,
+    filter 0.24s ease-in;
+}
+
+/* Back from a case study, the gallery is already there to return to. */
+.app[data-from='case'] :is(.depth-cell, .grid li) {
+  --enter: 0.05s;
+}
+
+/* A quiet map of the list, with the projects in view marked. */
+.depth-rail {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  right: calc(30px + var(--safe-right));
+  display: none;
+  gap: 2px;
+  translate: 0 -50%;
+  animation: arrive 1s var(--ease-out) 0.9s both;
+}
+
+@media (min-width: 1100px) {
+  .depth-rail {
+    display: grid;
+    justify-items: end;
+  }
+
+}
+
+.depth-rail button {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  font-size: 13px;
+  color: var(--text-soft);
+  transition: color 0.4s ease;
+}
+
+.depth-rail button::before {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+  transition:
+    width 0.6s var(--ease-out),
+    background-color 0.4s ease;
+}
+
+.depth-rail li[data-active='true'] button {
+  color: var(--text);
+}
+
+.depth-rail li[data-active='true'] button::before {
+  width: 36px;
+  background: var(--amber);
+}
+
+.depth-rail button:hover {
+  color: var(--text);
+}
+
+/* Sits under the rail, clear of the tiles. */
+.depth-hint {
+  position: absolute;
+  z-index: 6;
+  top: calc(50% + 74px);
+  right: calc(30px + var(--safe-right));
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 9em;
+  text-align: right;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  animation: arrive 1s ease 1.4s both;
+}
+
+.depth-hint::before {
+  content: '';
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(transparent, var(--amber));
+  animation: hint 1.9s var(--ease-in-out) infinite;
+}
+
+.depth[data-moved='true'] .depth-hint {
+  opacity: 0;
+}
+
+@media (min-width: 1100px) {
+  .depth-hint {
+    display: flex;
+  }
+}
+
+@keyframes hint {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* ---------- Standard grid (reduced motion, no WebGL, short screens, short filters) ---------- */
+
+.projects[data-layout='grid'] {
+  min-height: 100svh;
+  padding-bottom: calc(120px + var(--safe-bottom));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px var(--gutter);
+  width: var(--gallery);
+  margin: 48px auto 0;
+}
+
+.grid[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(640px, calc(100% - 40px));
+}
+
+@media (max-width: 759px) {
+  .projects {
+    --head: calc(76px + var(--safe-top));
+  }
+
+  .projects-head h1 {
+    font-size: clamp(30px, 9.2vw, 44px);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 40px - var(--safe-left) - var(--safe-right));
+    gap: 32px;
+    margin-top: 30px;
+  }
+
+  .depth {
+    mask-image: linear-gradient(transparent calc(var(--head) + 76px), #000 calc(var(--head) + 128px));
+  }
+
+  .depth-rows {
+    top: calc(var(--head) + 130px);
+    width: min(calc(100% - 40px), calc((100svh - var(--head) - 300px) * 1.34));
+    min-width: min(280px, calc(100% - 40px));
+    perspective-origin: 50% 60px;
+  }
+
+  .depth-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .depth-hint {
+    display: none;
+  }
+
+  .tile-image {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Short screens keep the first row fully visible. */
+@media (max-height: 640px) and (min-width: 760px) {
+  .tile-image {
+    aspect-ratio: 2 / 1;
+  }
+}
